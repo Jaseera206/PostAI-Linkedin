@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useActionState, useEffect } from 'react';
+import { useState, useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { handleGenerateCaption, handleGenerateHashtags } from '@/lib/actions';
 import {
@@ -16,11 +16,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import { Bot, ImageIcon, Loader2, Save, Sparkles, VideoIcon } from 'lucide-react';
+import { Bot, ImageIcon, Loader2, Save, Sparkles, Upload, VideoIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import type { Post } from '@/lib/types';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const initialStateCaption = { caption: '', error: '' };
 const initialStateHashtags = { hashtags: [], error: '' };
@@ -42,6 +41,10 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
   const [hashtags, setHashtags] = useState<string[]>([]);
   const [image, setImage] = useState<string | null>(null);
   const [video, setVideo] = useState<string | null>(null);
+  
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+
 
   const { toast } = useToast();
 
@@ -57,6 +60,26 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
     if (hashtagsState.hashtags.length > 0) setHashtags(hashtagsState.hashtags);
     if (hashtagsState.error) toast({ variant: 'destructive', title: 'Error', description: hashtagsState.error });
   }, [hashtagsState, toast]);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, fileType: 'image' | 'video') => {
+    const file = event.target.files?.[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const dataUrl = e.target?.result as string;
+            if (fileType === 'image') {
+                setImage(dataUrl);
+                setVideo(null); // Ensure only one media type is active
+            } else {
+                setVideo(dataUrl);
+                setImage(null); // Ensure only one media type is active
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+    // Reset the input value to allow uploading the same file again
+    event.target.value = '';
+  };
 
   const handleSaveClick = () => {
     if (!caption) {
@@ -125,7 +148,7 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
             {(image || video) && (
               <div className="relative aspect-video w-full overflow-hidden rounded-md mt-2">
                 {image && <Image src={image} alt="Generated media" layout="fill" objectFit="cover" data-ai-hint="social media" />}
-                {video && <div className="w-full h-full bg-black flex items-center justify-center text-white">Video Preview</div>}
+                {video && <video src={video} controls className="w-full h-full object-contain" />}
               </div>
             )}
             
@@ -136,8 +159,17 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
             )}
           </div>
         </div>
+        
+        <input type="file" ref={imageInputRef} onChange={(e) => handleFileChange(e, 'image')} accept="image/*" className="hidden" />
+        <input type="file" ref={videoInputRef} onChange={(e) => handleFileChange(e, 'video')} accept="video/*" className="hidden" />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Button variant="outline" onClick={() => imageInputRef.current?.click()}>
+                <Upload className="mr-2 h-4 w-4" /> Upload Image
+            </Button>
+            <Button variant="outline" onClick={() => videoInputRef.current?.click()}>
+                <Upload className="mr-2 h-4 w-4" /> Upload Video
+            </Button>
             <Button variant="outline" onClick={() => setImage('https://placehold.co/1200x628.png')}>
                 <ImageIcon className="mr-2 h-4 w-4" /> Generate Image
             </Button>
