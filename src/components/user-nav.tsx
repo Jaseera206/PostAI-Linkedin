@@ -12,8 +12,16 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { CreditCard, LogOut, Settings, User } from "lucide-react"
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export function UserNav() {
+  const [email, setEmail] = useState('');
+
+  useEffect(() => {
+    // This will only run on the client, after initial hydration
+    setEmail('m@example.com');
+  }, []);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -28,8 +36,8 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none font-headline">Social Genie</p>
-            <p className="text-xs leading-none text-muted-foreground" suppressHydrationWarning>
-              m@example.com
+            <p className="text-xs leading-none text-muted-foreground">
+              {email || '...'}
             </p>
           </div>
         </DropdownMenuLabel>
