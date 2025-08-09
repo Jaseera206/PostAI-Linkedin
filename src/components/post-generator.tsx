@@ -2,7 +2,7 @@
 
 import { useState, useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
-import { handleGenerateCaption, handleGenerateHashtags } from '@/lib/actions';
+import { handleGenerateCaption, handleGenerateHashtags, handleGenerateImage } from '@/lib/actions';
 import {
   Card,
   CardContent,
@@ -23,12 +23,21 @@ import type { Post } from '@/lib/types';
 
 const initialStateCaption = { caption: '', error: '' };
 const initialStateHashtags = { hashtags: [], error: '' };
+const initialStateImage = { image: '', error: '' };
 
-function SubmitButton({ children, action, ...props }: { children: React.ReactNode, action: 'caption' | 'hashtags' }) {
+
+function SubmitButton({ children, action, ...props }: { children: React.ReactNode, action: 'caption' | 'hashtags' | 'image' }) {
   const { pending } = useFormStatus();
+  
+  const icons = {
+      caption: <Sparkles className="mr-2 h-4 w-4" />,
+      hashtags: <Bot className="mr-2 h-4 w-4" />,
+      image: <ImageIcon className="mr-2 h-4 w-4" />,
+  }
+
   return (
     <Button type="submit" disabled={pending} {...props}>
-      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : (action === 'caption' ? <Sparkles className="mr-2 h-4 w-4" /> : <Bot className="mr-2 h-4 w-4" />) }
+      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : icons[action] }
       {children}
     </Button>
   );
@@ -50,16 +59,26 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
 
   const [captionState, captionFormAction] = useActionState(handleGenerateCaption, initialStateCaption);
   const [hashtagsState, hashtagsFormAction] = useActionState(handleGenerateHashtags, initialStateHashtags);
+  const [imageState, imageFormAction] = useActionState(handleGenerateImage, initialStateImage);
 
   useEffect(() => {
     if (captionState.caption) setCaption(captionState.caption);
-    if (captionState.error) toast({ variant: 'destructive', title: 'Error', description: captionState.error });
+    if (captionState.error) toast({ variant: 'destructive', title: 'Error generating caption', description: captionState.error });
   }, [captionState, toast]);
   
   useEffect(() => {
     if (hashtagsState.hashtags.length > 0) setHashtags(hashtagsState.hashtags);
-    if (hashtagsState.error) toast({ variant: 'destructive', title: 'Error', description: hashtagsState.error });
+    if (hashtagsState.error) toast({ variant: 'destructive', title: 'Error generating hashtags', description: hashtagsState.error });
   }, [hashtagsState, toast]);
+
+  useEffect(() => {
+    if (imageState.image) {
+        setImage(imageState.image);
+        setVideo(null);
+    };
+    if (imageState.error) toast({ variant: 'destructive', title: 'Error generating image', description: imageState.error });
+  }, [imageState, toast]);
+
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, fileType: 'image' | 'video') => {
     const file = event.target.files?.[0];
@@ -170,9 +189,10 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
             <Button variant="outline" onClick={() => videoInputRef.current?.click()}>
                 <Upload className="mr-2 h-4 w-4" /> Upload Video
             </Button>
-            <Button variant="outline" onClick={() => setImage('https://placehold.co/1200x628.png')}>
-                <ImageIcon className="mr-2 h-4 w-4" /> Generate Image
-            </Button>
+            <form action={imageFormAction} className="contents">
+                <input type="hidden" name="prompt" value={prompt} />
+                <SubmitButton action="image" variant="outline" className="w-full">Generate Image</SubmitButton>
+            </form>
             <Button variant="outline" onClick={() => setVideo('placeholder')}>
                 <VideoIcon className="mr-2 h-4 w-4" /> Generate Video
             </Button>

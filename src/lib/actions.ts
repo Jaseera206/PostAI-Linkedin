@@ -8,6 +8,7 @@ import {
   suggestLinkedinHashtags,
   SuggestLinkedinHashtagsOutput,
 } from '@/ai/flows/suggest-linkedin-hashtags';
+import { generateImage } from '@/ai/flows/generate-image';
 import { z } from 'zod';
 
 const captionSchema = z.object({
@@ -22,6 +23,11 @@ const credentialsSchema = z.object({
     accessToken: z.string().min(1, { message: 'Access Token is required.' }),
     orgId: z.string().min(1, { message: 'Organization ID is required.' }),
 });
+
+const imageSchema = z.object({
+  prompt: z.string().min(5, { message: 'Prompt must be at least 5 characters long.' }),
+});
+
 
 export async function handleGenerateCaption(
   prevState: any,
@@ -41,8 +47,8 @@ export async function handleGenerateCaption(
   try {
     const { caption } = await generateLinkedinCaption({ prompt: validatedFields.data.prompt });
     return { caption, error: '' };
-  } catch (e) {
-    return { caption: '', error: 'Failed to generate caption. Please try again.' };
+  } catch (e: any) {
+    return { caption: '', error: e.message || 'Failed to generate caption. Please try again.' };
   }
 }
 
@@ -64,8 +70,8 @@ export async function handleGenerateHashtags(
   try {
     const { hashtags } = await suggestLinkedinHashtags({ postContent: validatedFields.data.content });
     return { hashtags, error: '' };
-  } catch (e) {
-    return { hashtags: [], error: 'Failed to generate hashtags. Please try again.' };
+  } catch (e: any) {
+    return { hashtags: [], error: e.message || 'Failed to generate hashtags. Please try again.' };
   }
 }
 
@@ -95,7 +101,30 @@ export async function handleSaveCredentials(
         });
 
         return { success: true, message: 'Credentials saved successfully!' };
-    } catch (e) {
-        return { success: false, error: 'Failed to save credentials. Please try again.' };
+    } catch (e: any) {
+        return { success: false, error: e.message || 'Failed to save credentials. Please try again.' };
     }
+}
+
+export async function handleGenerateImage(
+  prevState: any,
+  formData: FormData
+): Promise<{ image: string; error?: string }> {
+  const validatedFields = imageSchema.safeParse({
+    prompt: formData.get('prompt'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      image: '',
+      error: validatedFields.error.flatten().fieldErrors.prompt?.[0],
+    };
+  }
+
+  try {
+    const { imageDataUri } = await generateImage({ prompt: validatedFields.data.prompt });
+    return { image: imageDataUri, error: '' };
+  } catch (e: any) {
+    return { image: '', error: e.message || 'Failed to generate image. Please try again.' };
+  }
 }
