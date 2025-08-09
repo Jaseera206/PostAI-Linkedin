@@ -21,9 +21,15 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { useEffect, useState } from 'react';
 
 function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => void }) {
   const { toast } = useToast();
+  const [timeAgo, setTimeAgo] = useState('');
+
+  useEffect(() => {
+    setTimeAgo(formatDistanceToNow(post.createdAt, { addSuffix: true }));
+  }, [post.createdAt]);
 
   const handleCopy = () => {
     let textToCopy = post.caption;
@@ -40,7 +46,7 @@ function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => vo
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4" />
-            <span suppressHydrationWarning>{formatDistanceToNow(post.createdAt, { addSuffix: true })}</span>
+            <span>{timeAgo || '...'}</span>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
