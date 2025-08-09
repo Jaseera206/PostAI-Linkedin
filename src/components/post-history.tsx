@@ -28,7 +28,8 @@ function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => vo
   const [timeAgo, setTimeAgo] = useState('');
 
   useEffect(() => {
-    setTimeAgo(formatDistanceToNow(post.createdAt, { addSuffix: true }));
+    // Calculate time on client to avoid hydration mismatch
+    setTimeAgo(formatDistanceToNow(new Date(post.createdAt), { addSuffix: true }));
   }, [post.createdAt]);
 
   const handleCopy = () => {
@@ -46,7 +47,7 @@ function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => vo
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4" />
-            <span>{timeAgo || '...'}</span>
+            <span suppressHydrationWarning>{timeAgo || '...'}</span>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -73,6 +74,11 @@ function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => vo
             <Image src={post.imageUrl} alt="Post image" layout="fill" objectFit="cover" data-ai-hint="post image"/>
           </div>
         )}
+        {post.videoUrl && (
+            <div className="relative aspect-video w-full overflow-hidden rounded-md mt-2">
+                <video src={post.videoUrl} controls className="w-full h-full object-contain" />
+            </div>
+        )}
         <p className="text-sm line-clamp-4">{post.caption}</p>
       </CardContent>
       <CardFooter>
@@ -85,6 +91,29 @@ function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => vo
 }
 
 export function PostHistory({ posts, onDelete }: { posts: Post[], onDelete: (id: string) => void }) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    // Render a placeholder or loading state on the server
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-2xl">Post History</CardTitle>
+                <CardDescription>Review and manage your previously generated posts.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                    <p className="text-muted-foreground">Loading post history...</p>
+                </div>
+            </CardContent>
+        </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader>

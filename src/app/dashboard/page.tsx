@@ -7,7 +7,12 @@ import { PostHistory } from '@/components/post-history';
 
 export default function DashboardPage() {
   const [history, setHistory] = useState<Post[]>([]);
-  
+  const [isClient, setIsClient] = useState(false)
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
   const handleSavePost = (newPostData: Omit<Post, 'id' | 'createdAt'>) => {
     const newPost: Post = {
       ...newPostData,
@@ -27,7 +32,7 @@ export default function DashboardPage() {
         <PostGenerator onSave={handleSavePost} />
       </div>
       <div className="lg:col-span-1">
-        <PostHistory posts={history} onDelete={handleDeletePost} />
+        {isClient ? <PostHistory posts={history} onDelete={handleDeletePost} /> : null}
       </div>
     </div>
   );
