@@ -26,13 +26,17 @@ export default function DashboardPage() {
     setHistory(prevHistory => prevHistory.filter(post => post.id !== id));
   }
 
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <div className="lg:col-span-2">
         <PostGenerator onSave={handleSavePost} />
       </div>
       <div className="lg:col-span-1">
-        {isClient ? <PostHistory posts={history} onDelete={handleDeletePost} /> : null}
+        <PostHistory posts={history} onDelete={handleDeletePost} />
       </div>
     </div>
   );

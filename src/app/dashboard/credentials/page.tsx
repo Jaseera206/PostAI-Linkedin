@@ -56,6 +56,10 @@ export default function CredentialsPage() {
   }, [state, toast, isClient]);
 
 
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -84,7 +88,7 @@ export default function CredentialsPage() {
             </div>
             </CardContent>
             <CardFooter className="border-t px-6 py-4">
-              {isClient ? <SubmitButton /> : <Button disabled>Save Credentials</Button>}
+              <SubmitButton />
             </CardFooter>
         </form>
       </Card>

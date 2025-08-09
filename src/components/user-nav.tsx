@@ -21,6 +21,10 @@ export function UserNav() {
     setIsClient(true);
   }, []);
 
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -35,8 +39,8 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none font-headline">Social Genie</p>
-            <p className="text-xs leading-none text-muted-foreground" suppressHydrationWarning>
-              {isClient ? 'm@example.com' : '...'}
+            <p className="text-xs leading-none text-muted-foreground">
+              m@example.com
             </p>
           </div>
         </DropdownMenuLabel>

@@ -28,7 +28,6 @@ function PostCard({ post, onDelete }: { post: Post, onDelete: (id: string) => vo
   const [timeAgo, setTimeAgo] = useState('');
 
   useEffect(() => {
-    // Calculate time on client to avoid hydration mismatch
     setTimeAgo(formatDistanceToNow(new Date(post.createdAt), { addSuffix: true }));
   }, [post.createdAt]);
 
@@ -98,7 +97,6 @@ export function PostHistory({ posts, onDelete }: { posts: Post[], onDelete: (id:
   }, []);
 
   if (!isClient) {
-    // Render a placeholder or loading state on the server
     return (
         <Card>
             <CardHeader>
