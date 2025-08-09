@@ -15,11 +15,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export function UserNav() {
-  const [email, setEmail] = useState('');
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    // This will only run on the client, after initial hydration
-    setEmail('m@example.com');
+    setIsClient(true);
   }, []);
 
   return (
@@ -36,8 +35,8 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none font-headline">Social Genie</p>
-            <p className="text-xs leading-none text-muted-foreground">
-              {email || '...'}
+            <p className="text-xs leading-none text-muted-foreground" suppressHydrationWarning>
+              {isClient ? 'm@example.com' : '...'}
             </p>
           </div>
         </DropdownMenuLabel>
