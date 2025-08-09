@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from "@/components/ui/button"
 import {
@@ -32,8 +32,14 @@ function SubmitButton() {
 export default function CredentialsPage() {
   const [state, formAction] = useActionState(handleSaveCredentials, initialState);
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
+    setIsClient(true)
+  }, [])
+
+  useEffect(() => {
+    if (!isClient) return;
     if (state.error) {
         toast({
             variant: 'destructive',
@@ -47,7 +53,7 @@ export default function CredentialsPage() {
             description: state.message,
         });
     }
-  }, [state, toast]);
+  }, [state, toast, isClient]);
 
 
   return (
@@ -78,7 +84,7 @@ export default function CredentialsPage() {
             </div>
             </CardContent>
             <CardFooter className="border-t px-6 py-4">
-            <SubmitButton />
+              {isClient ? <SubmitButton /> : <Button disabled>Save Credentials</Button>}
             </CardFooter>
         </form>
       </Card>
