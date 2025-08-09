@@ -18,6 +18,11 @@ const hashtagsSchema = z.object({
   content: z.string().min(10, { message: 'Content must be at least 10 characters long.' }),
 });
 
+const credentialsSchema = z.object({
+    accessToken: z.string().min(1, { message: 'Access Token is required.' }),
+    orgId: z.string().min(1, { message: 'Organization ID is required.' }),
+});
+
 export async function handleGenerateCaption(
   prevState: any,
   formData: FormData
@@ -62,4 +67,35 @@ export async function handleGenerateHashtags(
   } catch (e) {
     return { hashtags: [], error: 'Failed to generate hashtags. Please try again.' };
   }
+}
+
+
+export async function handleSaveCredentials(
+    prevState: any,
+    formData: FormData
+): Promise<{ success: boolean; error?: string; message?: string }> {
+    const validatedFields = credentialsSchema.safeParse({
+        accessToken: formData.get('accessToken'),
+        orgId: formData.get('orgId'),
+    });
+
+    if (!validatedFields.success) {
+        const fieldErrors = validatedFields.error.flatten().fieldErrors;
+        return {
+            success: false,
+            error: fieldErrors.accessToken?.[0] ?? fieldErrors.orgId?.[0],
+        };
+    }
+
+    try {
+        // In a real application, you would securely encrypt and store these credentials.
+        console.log('Saving credentials (for demo purposes):', {
+            accessToken: validatedFields.data.accessToken.substring(0, 4) + '...',
+            orgId: validatedFields.data.orgId,
+        });
+
+        return { success: true, message: 'Credentials saved successfully!' };
+    } catch (e) {
+        return { success: false, error: 'Failed to save credentials. Please try again.' };
+    }
 }
