@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   SidebarProvider,
   Sidebar,
@@ -13,12 +16,14 @@ import {
 import { Icons } from "@/components/icons"
 import { UserNav } from "@/components/user-nav"
 import { BotMessageSquare, KeyRound } from "lucide-react"
+import { usePathname } from "next/navigation";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const pathname = usePathname();
   return (
     <SidebarProvider>
       <Sidebar>
@@ -33,13 +38,13 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard" tooltip="Post Generator" isActive>
+              <SidebarMenuButton href="/dashboard" tooltip="Post Generator" isActive={pathname === '/dashboard'}>
                 <BotMessageSquare />
                 <span className="font-headline">Post Generator</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="/dashboard/credentials" tooltip="Credentials">
+              <SidebarMenuButton href="/dashboard/credentials" tooltip="Credentials" isActive={pathname === '/dashboard/credentials'}>
                 <KeyRound />
                 <span className="font-headline">Credentials</span>
               </SidebarMenuButton>
