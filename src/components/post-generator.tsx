@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { handleGenerateCaption, handleGenerateHashtags } from '@/lib/actions';
 import {
   Card,
@@ -45,15 +45,15 @@ export function PostGenerator({ onSave }: { onSave: (post: Omit<Post, 'id' | 'cr
 
   const { toast } = useToast();
 
-  const [captionState, captionFormAction] = useFormState(handleGenerateCaption, initialStateCaption);
-  const [hashtagsState, hashtagsFormAction] = useFormState(handleGenerateHashtags, initialStateHashtags);
+  const [captionState, captionFormAction] = useActionState(handleGenerateCaption, initialStateCaption);
+  const [hashtagsState, hashtagsFormAction] = useActionState(handleGenerateHashtags, initialStateHashtags);
 
-  useState(() => {
+  useEffect(() => {
     if (captionState.caption) setCaption(captionState.caption);
     if (captionState.error) toast({ variant: 'destructive', title: 'Error', description: captionState.error });
   }, [captionState, toast]);
   
-  useState(() => {
+  useEffect(() => {
     if (hashtagsState.hashtags.length > 0) setHashtags(hashtagsState.hashtags);
     if (hashtagsState.error) toast({ variant: 'destructive', title: 'Error', description: hashtagsState.error });
   }, [hashtagsState, toast]);
